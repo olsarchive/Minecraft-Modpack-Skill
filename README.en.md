@@ -39,3 +39,7 @@ python scripts/compare_pack.py --help
 Tool tests, prose behavior scenarios, and real Minecraft acceptance are separate evidence. A menu or postInit pass does not prove an old-world feature, quest reward, battle, or every cosmetic works.
 
 Recent additions: [farming sync and batched repair](references/farming-lessons.en.md), covering quest components, client errors, actual key labels, friend patches, and fewer execution round trips.
+
+## Schema v2 and settings safety
+
+Reports retain original snapshots and flag case, rename, top-level mod identity and ambiguous groups. Row count is no longer raw path count. Check schema_version before consuming output; review rows are never installation actions. See [settings comparison](references/settings-check.md) and [maintenance decisions](references/maintenance.md). Cleanup requires explicit approval; preserve rollback assets by default.

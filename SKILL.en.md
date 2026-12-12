@@ -9,6 +9,14 @@ Match the author's gameplay and content contracts while preserving the local fea
 
 This is an AI operating guide with read-only tools, not an automatic updater. Prefer native mods for the target loader. Aim for equivalent gameplay rather than forcing every reference file into the instance. Rewriting entire mods is outside the default scope. Consider a small adaptation only when its root cause, limited scope, reproducibility, and validation are clear; otherwise preserve local gameplay and record deferred features.
 
+## Decision and verification
+
+Confirm the plan and scope. Use [maintenance decisions](references/maintenance.md) for patch retirement, benefits and retest triggers. Read [settings protection](references/settings-check.md) and run [settings_guard.py](scripts/settings_guard.py) before and after launches or reloads, including failures and clean exit. Unexpected changes block handoff.
+
+For spawn, model, interaction, recipe or friend-patch failures, first consult `references/runtime-repair-lessons.md` if installed locally.
+
+Comparison schema v2 includes scripts. Review case, rename, identity and ambiguous groups before considering any file action. Inspect paths and content_status separately. Top-level Fabric, Forge and NeoForge IDs and hashes are hints, not proof of equivalent gameplay, nested providers or API compatibility.
+
 ## Establish the current scope
 
 Carry forward the user's existing scope and authorization. If instructed to inspect now and test later, read the instance and prepare manifests and adaptation materials in a separate workspace. Do not copy a world while it is being saved, launch the game, modify MAIN, or edit the launcher database. If adaptations remain unresolved, explicitly say that testing is not the only remaining work.
@@ -39,7 +47,7 @@ Use the [read-only comparison tool](scripts/compare_pack.py), starting with `--h
 python scripts/compare_pack.py --base author-old.zip --upstream author-new.zip --local current-instance --out audit/three-way.json
 ```
 
-This is a **path comparison**, not an installation manifest. JAR renames, Fabric/NeoForge replacements, and remote index references cannot be classified as missing mods merely because a file is absent. World files are outside the tool's scope and need a separate read-only audit.
+This is a **path comparison with identity hints**, not an installation manifest. JAR renames, Fabric/NeoForge replacements, and remote index references cannot be classified as missing mods merely because a file is absent. World files are outside the tool's scope and need a separate read-only audit.
 
 Write to a new output file outside every input. Use another report filename on reruns. Index client/server `env` conditions are preserved; optional or disabled conditions remain `unresolved` until the intended side is established. Side-specific overrides are unsupported; do not treat server-only files as client installation candidates.
 
@@ -97,7 +105,7 @@ For cross-version APIs, resource activation, random rewards, friend exports and 
 
 Bind the user's designated MAIN display name, stable launcher ID, and absolute path using launcher records and actual gameDir. Folder names alone do not establish roles: the display name and directory may differ completely. Pin that binding. Test/export copies must not silently become MAIN. Apply accepted content back to that original instance using an exact manifest, and export only from the synchronized, verified MAIN. If the user continued normal play in a copy, establish ownership of the latest progress and preserve linked save data before cleanup; never blindly promote a world containing test items.
 
-Full-cycle closeout includes reclaiming disk space. Delete completed agent-verifiable test copies after confirming their accepted content is in MAIN and they contain no unique progress. Retain copies with specific outstanding manual checks. Record explicit user playtesting acceptance, including acceptance of residual scope for later repairs, without demanding exhaustive testing or inventing passes. Once required testing is complete or remaining scope is explicitly accepted, verify MAIN against the final manifest and remove obsolete TEST copies, duplicate staging, and failed exports. Resolve exact deletion paths, check open processes and unique data, retain necessary rollback material and compact evidence, verify reclaimed bytes, and remove corresponding stale launcher entries.
+Retain backups by default. Only perform the following cleanup when explicitly authorized for the listed targets. Removing rollback assets needs separate approval and an independent recovery path. Delete completed agent-verifiable test copies after confirming their accepted content is in MAIN and they contain no unique progress. Retain copies with specific outstanding manual checks. Record explicit user playtesting acceptance, including acceptance of residual scope for later repairs, without demanding exhaustive testing or inventing passes. Once required testing is complete or remaining scope is explicitly accepted, verify MAIN against the final manifest and remove obsolete TEST copies, duplicate staging, and failed exports. Resolve exact deletion paths, check open processes and unique data, retain necessary rollback material and compact evidence, verify reclaimed bytes, and remove corresponding stale launcher entries.
 
 For mod-combination or world-behavior changes, confirm normal exit and create or reuse a scoped TEST copy. An understood, authorized quest-icon field repair may be backed up and applied directly without copying an entire world for one line. Reuse valid baseline evidence; otherwise verify the unchanged baseline before dependency-complete chains and the combined candidate. Use the real old world and corresponding player identity; a new offline account cannot prove the original party, PC, quests, and inventory survived.
 

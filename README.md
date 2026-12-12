@@ -69,6 +69,10 @@ python -m unittest discover -s tests -v
 python scripts/compare_pack.py --help
 ```
 
-25 项工具回归测试覆盖安全输出、输入格式、三方差异、本地身份与删除意图、重复键及 SNBT 往返。行为评估案例见 [tests/skill-scenarios.md](tests/skill-scenarios.md)。工具测试、技能文字场景测试与 Minecraft 实机验收是不同证据，不能相互冒充。
+工具回归测试覆盖安全输出、输入格式、三方差异、本地身份与删除意图、重复键及 SNBT 往返。行为评估案例见 [tests/skill-scenarios.md](tests/skill-scenarios.md)。工具测试、技能文字场景测试与 Minecraft 实机验收是不同证据，不能相互冒充。
 
 近期新增：[农场同步与集中返修](references/farming-lessons.md)，含任务图标组件、客户端错误、真实按键入口、朋友补丁与低往返执行规则。
+
+## v2 差异报告与设置保护
+
+保留原始三方快照，新增大小写、改名、顶层模组身份和多义匹配审查。报告行数不再等于原始路径数。消费脚本需先核对 schema_version，所有审查项都不是安装指令。新增 [设置对比](references/settings-check.md) 和 [维护决策](references/maintenance.md)。清理须明确授权，默认保留回滚资料。

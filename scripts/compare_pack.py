@@ -10,8 +10,9 @@ import io
 import json
 from pathlib import Path, PurePosixPath
 import zipfile
+import tomllib
 
-SCOPES = {'mods', 'config', 'defaultconfigs', 'kubejs', 'datapacks',
+SCOPES = {'scripts', 'mods', 'config', 'defaultconfigs', 'kubejs', 'datapacks',
           'global_packs', 'resourcepacks', 'shaderpacks', 'patchouli_books', 'options.txt'}
 IGNORE_DIRS = {'.connector', '.cache', 'logs', '__pycache__'}
 
@@ -24,9 +25,33 @@ def safe_name(name):
     return '/'.join(parts)
 
 
+def jar_metadata(data):
+    """Top-level hints only. A matching ID does not imply ABI compatibility."""
+    ids = set()
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as jar:
+            for path in ('fabric.mod.json', 'META-INF/neoforge.mods.toml', 'META-INF/mods.toml'):
+                if path not in jar.namelist():
+                    continue
+                if jar.getinfo(path).file_size > 1024 * 1024:
+                    return {'metadata_review': 'oversized manifest'}
+                raw = jar.read(path).decode('utf-8-sig')
+                if path.endswith('.json'):
+                    ids.add(json.loads(raw)['id'])
+                else:
+                    ids.update(m['modId'] for m in tomllib.loads(raw)['mods'])
+    except (KeyError, ValueError, TypeError, RuntimeError, zipfile.BadZipFile):
+        return {'metadata_review': 'unreadable manifest'}
+    if not ids or not all(isinstance(key, str) and key for key in ids):
+        return {'metadata_review': 'unknown provider'}
+    return {'mod_ids': sorted(ids)}
+
+
 def fingerprint(data, name):
     result = {a: hashlib.new(a, data).hexdigest() for a in ['sha1', 'sha256', 'sha512']}
     result['size'] = len(data)
+    if name.lower().endswith('.jar'):
+        result.update(jar_metadata(data))
     if name.lower().endswith('.zip'):
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             members = {}
@@ -139,11 +164,64 @@ def validate_output(output, sources):
             raise ValueError('Output must be outside every input to preserve read-only behavior')
 
 
+def path_groups(sources):
+    # Collapse only one-to-one cross-path hints, never suppress a duplicate.
+    names = sorted(set().union(*sources))
+    index = collections.defaultdict(set)
+    for files in sources:
+        for name, item in files.items():
+            index['case', name.casefold()].add(name)
+            if not name.startswith('mods/') or not name.lower().endswith('.jar'):
+                continue
+            for key in ('sha512', 'sha256', 'sha1'):
+                if item.get(key):
+                    index[key, item[key]].add(name)
+            for mod_id in item.get('mod_ids', []):
+                index['id', mod_id].add(name)
+
+    links = collections.defaultdict(set)
+    for paths in index.values():
+        if len(paths) > 1:
+            first = min(paths)
+            links[first].update(paths)
+            for path in paths:
+                links[path].add(first)
+    seen = set()
+    for name in names:
+        if name in seen:
+            continue
+        group, stack = set(), [name]
+        while stack:
+            path = stack.pop()
+            if path not in group:
+                group.add(path)
+                stack.extend(links[path] - group)
+        seen.update(group)
+        matches = [sorted(p for p in group if p in files) for files in sources]
+        if any(len(m) > 1 for m in matches):
+            for p in sorted(group):
+                yield [p if p in files else None for files in sources], 'ambiguous_review'
+            continue
+        paths = [m[0] if m else None for m in matches]
+        review = None
+        if len(group) > 1:
+            review = 'case_review' if len({p.casefold() for p in group}) == 1 else 'rename_review'
+            records = [files[p] for files, p in zip(sources, paths) if p]
+            if review == 'rename_review' and any(r.get('mod_ids') for r in records):
+                if not all(equivalent(records[0], r) for r in records[1:]):
+                    review = 'identity_review'
+        yield paths, review
+
+
 def compare(base, upstream, local):
     rows = []
-    for name in sorted(base.keys() | upstream.keys() | local.keys()):
-        b, u, l = base.get(name), upstream.get(name), local.get(name)
-        row = {'path':name, 'status':classify(b,u,l)}
+    sources = (base, upstream, local)
+    for paths, review in path_groups(sources):
+        b, u, l = (files.get(p) for files, p in zip(sources, paths))
+        row = {'path':paths[2] or paths[1] or paths[0], 'status':classify(b,u,l)}
+        if review:
+            row.update(paths=dict(zip(('base', 'upstream', 'local'), paths)),
+                       content_status=row['status'], status=review)
         if l and u and 'zip_members' in l and 'zip_members' in u:
             a,c = l['zip_members'],u['zip_members']
             row['zip_delta'] = {'added':len(c.keys()-a.keys()),'removed':len(a.keys()-c.keys()),'changed':sum(a[k]!=c[k] for k in a.keys()&c.keys())}
@@ -163,7 +241,7 @@ def main():
     snapshots = dict(zip(['base','upstream','local'], [inventory(p) for p in sources]))
     rows = compare(*(snapshots[k]['files'] for k in ['base','upstream','local']))
     summary = dict(collections.Counter(row['status'] for row in rows))
-    report = {'schema_version':1,'mode':'read_only_path_comparison','runtime_verified':False,
+    report = {'schema_version':2,'mode':'read_only_identity_review','runtime_verified':False,
               'notice':'Paths are not mod identities. Resolve renames, loader replacements, dependencies, patches and load order before installation. World files are excluded.',
               'summary':summary,'snapshots':snapshots,'comparison':rows}
     args.out.parent.mkdir(parents=True,exist_ok=True)
