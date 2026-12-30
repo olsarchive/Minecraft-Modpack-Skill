@@ -1,11 +1,11 @@
 ---
 name: minecraft-modpack-upstream-sync
-description: Use when a customized Minecraft modpack must follow an author's pack update while preserving an existing world, local additions or patches, especially across Fabric and NeoForge or after an earlier full-pack port.
+description: Use when syncing a customized Minecraft pack with upstream, combining packs, porting bilingual FTB quests or preparing offline friend upgrades while preserving worlds, progress and local patches across Fabric or NeoForge.
 ---
 
 # 定制整合包同步作者更新
 
-目标是同步作者的玩法与内容契约，同时保留用户选择的本地功能。作者版本号、文件数量、启动成功都不能单独证明同步完成。
+多包融合、双语任务或朋友跨版升级，先读[对应案例](references/pack-integration.md)的相关小节。按实际玩法验收；版本、文件数和启动成功不能代替验证。
 
 这是 AI 的操作指南与只读工具集，不是自动更新器。优先使用目标加载器的原生对应模组；目标是玩法尽可能一致，不是把参考包所有文件强行移植。完整重写模组不属于默认范围。只有根因明确、修改面小、能复现和验证时才考虑局部适配；否则保留原包玩法并列出暂缓项。
 

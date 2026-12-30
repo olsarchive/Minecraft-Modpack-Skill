@@ -1,11 +1,11 @@
 ---
 name: minecraft-modpack-upstream-sync
-description: Use when a customized Minecraft modpack must follow an author's pack update while preserving an existing world, local additions or patches, especially across Fabric and NeoForge or after an earlier full-pack port.
+description: Use when syncing a customized Minecraft pack with upstream, combining packs, porting bilingual FTB quests or preparing offline friend upgrades while preserving worlds, progress and local patches across Fabric or NeoForge.
 ---
 
 # Sync a customized modpack with upstream
 
-Match the author's gameplay and content contracts while preserving the local features the user chose. A version number, file count, or successful launch alone does not prove synchronization is complete.
+For multiple packs, bilingual quests or catch-up installers, read only the matching [integration case](references/pack-integration.en.md). Verify gameplay, not versions, file counts or startup alone.
 
 This is an AI operating guide with read-only tools, not an automatic updater. Prefer native mods for the target loader. Aim for equivalent gameplay rather than forcing every reference file into the instance. Rewriting entire mods is outside the default scope. Consider a small adaptation only when its root cause, limited scope, reproducibility, and validation are clear; otherwise preserve local gameplay and record deferred features.
 
