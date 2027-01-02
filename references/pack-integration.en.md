@@ -8,6 +8,12 @@ Read the relevant section only. Keep the main authorization, settings and old-sa
 - Try the highest-risk interaction on a clone first. Separate additions compatible with existing terrain from generator replacements. A separate dimension is an option, not permission to duplicate or disable overworld spawns. Verify registration, new terrain, actual structures, natural spawns and old chunk boundaries separately. A summoned mob does not prove natural spawning.
 - Test both sides of ecology integration: eligible tethered prey triggers eating and progress; untethered, oversized or protected entities stay safe. Progress without the action is not parity.
 
+## Same-version updates and move effects
+
+- Hash the old upstream, new upstream and local files. If names and versions match but hashes differ, compare archive members to separate repacking from changed classes, resources or scripts. Without the old file, mark provenance unknown; do not overwrite a local patch by assumption.
+- Check loader support, core version ranges and exact pins from local dependants separately. A bridge does not prove injection works. Do not just relax declarations or treat unresolved downloads as upstream removals.
+- Compare enabled built-in packs by namespace and full resource path. Verify the winning provider. Preserve local custom behaviour and resolve only overlaps. In real battles check an ordinary move, a special form and an existing custom move for single activation, sound, visuals and both peers. Definition counts are not successful playback counts.
+
 ## Bilingual quests
 
 1. Use the [quest identity checks](quest-flow.en.md). Per source, distinguish unchanged, adapted, local and deferred entries with reasons. Compare conditions, guidance and rewards independently. Counts alone do not establish coverage.
